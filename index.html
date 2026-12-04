@@ -213,12 +213,29 @@ fetch("images.json?" + Date.now())
     card.className = "card " + (isVideo ? "video" : "image");
     card.dataset.text =
   ((item.desc || "") + " " + (item.alt || "")).toLowerCase();
-    card.dataset.id = item.file; // ⭐ AUTO ID
 
-    card.innerHTML = isVideo
-      ? `<video controls src="videos/${item.file}"></video><p>${item.desc}</p>`
-      : `<img src="images/${item.file}" alt="${item.alt || item.desc || 'Artwork from Bibo\'s Creation'}" onclick="openImage(this.src)"><p>${item.desc || ""}</p>`;
+card.dataset.id = item.file;
 
+let media;
+
+if (isVideo) {
+  media = document.createElement("video");
+  media.src = "videos/" + item.file;
+  media.controls = true;
+} else {
+  media = document.createElement("img");
+  media.src = "images/" + item.file;
+
+  media.alt = item.alt || item.desc || "Artwork from Bibo's Creation";
+
+  media.onclick = () => openImage(media.src);
+}
+
+const caption = document.createElement("p");
+caption.textContent = item.desc || "";
+
+card.appendChild(media);
+card.appendChild(caption);
     const favBtn = document.createElement("button");
     favBtn.className = "fav-btn";
     favBtn.innerHTML = "♥";
